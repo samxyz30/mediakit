@@ -95,6 +95,7 @@ void MkPropsPanel::loadFile(const QString& path) {
     }
 
     delete stat;
+    //m_probedata = jsonDoc.object();
     populateData(jsonDoc.object());
   });
 

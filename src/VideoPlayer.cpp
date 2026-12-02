@@ -16,8 +16,8 @@
 #include <QFileDialog>
 #include <QShortcut>
 
-#include "common.h"
 #include "JobQueue.h"
+#include "common.h"
 using MkCommon::fmtTime;
 
 
@@ -162,7 +162,6 @@ void MkVideoPlayer::exportTrim(MkJobQueue* queue) {
     return;
   }
 
-  // TODO: unhardcode .mp4 and video assumptions
   QFileInfo info(m_currentPath);
   const QString defaultName = info.completeBaseName() + "_trimmed." + info.completeSuffix();
   const QString outFile = QFileDialog::getSaveFileName(

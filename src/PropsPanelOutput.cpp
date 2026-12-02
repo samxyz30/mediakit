@@ -58,7 +58,8 @@ void MkPropsPanel::populateOutputWidget() {
     clearLayout(m_outputItem->layout());
   else
     new QVBoxLayout(m_outputItem);
-  
+
+
   auto layout = (QVBoxLayout*)m_outputItem->layout();
   
   // ----- GENERAL
@@ -113,6 +114,20 @@ void MkPropsPanel::populateOutputWidget() {
   crf_spin->setVisible(m_output.video.useCrfRate);
   btr_spin->setVisible(!m_output.video.useCrfRate);
 
+
+  /* THIS WORKS! though i need to refine the way i store and paint stuff before i implement. m_probedata is a var for the QJsonObject from ffprobe. 
+  
+  int mb_size = 0;
+  auto target_mb_spin = addSpin(vid_l, "target filesize (MB)", 0, INT_MAX, mb_size);
+  connect(target_mb_spin, &QSpinBox::valueChanged, this, [this, btr_spin, rate_type](int size) {
+    auto duration = m_probedata.value("format").toObject().value("duration").toString().toDouble();
+    int total = (size * 8000) / duration;
+    rate_type->setCurrentIndex(1); // switch to bitrate
+    btr_spin->setValue(total);
+  });
+
+  */
+  
   
   // i know this is quite ugly, but whatever.
   addCombo(vid_l, "fps", {

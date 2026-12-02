@@ -3,6 +3,7 @@
 #include <QObject>
 #include <QProcess>
 #include <QDateTime>
+#include <QApplication>
 #include "common.h"
 
 class MkJobFFmpeg : public QObject {
@@ -150,5 +151,7 @@ private slots:
       doLog(QString("ffmpeg failed with code %1").arg(code));
       doFinish(Status::Failed);
     }
+
+    QApplication::beep();
   }
 };

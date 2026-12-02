@@ -103,6 +103,7 @@ static const QList<MkOutputPreset> MK_BUILTIN_PRESETS = {
 /*
 // (1) TODO: something like this maybe?
 #include <QJsonObject>
+#include <QJsonArray>
 class MkPresetManager {
 public:
   QList<MkOutputPreset> m_presets;
@@ -110,8 +111,8 @@ public:
 
   }
 
-  QJsonObject saveJson() const {
-    QJsonObject result;
+  QJsonArray saveJson() const {
+    QJsonArray result;
     for (const auto p : m_presets) {
       QJsonObject obj;
       auto s = &p.settings;
@@ -123,9 +124,17 @@ public:
       obj["video_crf"] = s->video.crf;
       obj["video_bitrate"] = s->video.bitrate;
       obj["video_fps"] = s->video.fps;
-      result[p.name] = obj;
+      obj["audio_enabled"] = s->audio.enabled;
+      obj["audio_codec"] = s->audio.codec;
+      obj["audio_bitrate"] = s->audio.bitrate;
+      obj["audio_sampleRate"] = s->audio.sampleRate;
+      
+      QJsonObject frontfacing;
+      frontfacing["name"] = p.name;
+      frontfacing["settings"] = obj;
+      result.append(frontfacing);
     }
-    qDebug() << result;
+    qDebug() << "SAVED JSON" << result;
     return result;
   }
 };
