@@ -6,7 +6,7 @@ import zipfile
 from pathlib import Path
 
 DISTRIB_URL = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest"
-ARCHIVE_NAME = "ffmpeg-n9.0-latest-{os}-gpl-shared-9.0.{ext}"
+ARCHIVE_NAME = "ffmpeg-n9.1-latest-{os}-gpl-shared-9.1.{ext}"
 
 def main():
   if platform.system() == "Windows":
