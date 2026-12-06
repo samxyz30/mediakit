@@ -2,4 +2,4 @@
 build/
 dist/
 
-*.mp4
+local_tests/

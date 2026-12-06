@@ -63,13 +63,13 @@ void MkPropsPanel::loadFile(const QString& path) {
 
   QFileInfo info(m_currentPath);
   m_title->setText(
-    QString("%1 (%2)").arg(info.fileName()).arg(MkCommon::fmtSize(info.size()))
+    QString("%1 (%2)").arg(info.fileName(), Mk::fmtSize(info.size()))
   );
 
   auto file = new QTreeWidgetItem(m_tree, {"file", ""});
   new QTreeWidgetItem(file, {"name", info.fileName()});
   new QTreeWidgetItem(file, {"path", info.absoluteFilePath()});
-  new QTreeWidgetItem(file, {"size", MkCommon::fmtSize(info.size())});
+  new QTreeWidgetItem(file, {"size", Mk::fmtSize(info.size())});
   file->setExpanded(true);
 
   auto stat = new QTreeWidgetItem(m_tree, {"stat", ""});
@@ -104,7 +104,7 @@ void MkPropsPanel::loadFile(const QString& path) {
     stat->child(0)->setText(1, "could not run ffprobe: " + process->errorString());
   });
 
-  const auto ffprobe = MkCommon::findTool("ffprobe");
+  const auto ffprobe = Mk::findTool("ffprobe");
   process->start(ffprobe, {
     "-v", "error",
     "-show_format", "-show_streams",
@@ -137,7 +137,7 @@ void MkPropsPanel::exportTranscode(MkJobQueue* queue, const MkVideoTrimRange tri
   spec.name = QFileInfo(outFile).fileName();
   spec.infile = m_currentPath;
   spec.outfile = outFile;
-  spec.exec = MkCommon::findTool("ffmpeg");
+  spec.exec = Mk::findTool("ffmpeg");
   spec.assumedLengthMs = duration_sec * 1000.0;
   spec.args = {
     "-hide_banner", "-y",
@@ -221,7 +221,7 @@ void MkPropsPanel::populateData(const QJsonObject& root) {
     sect->setExpanded(true);
 
     auto currentDuration = valueof(format, "duration").toDouble() * 1000.0;
-    new QTreeWidgetItem(sect, {"duration", MkCommon::fmtTime(currentDuration)});
+    new QTreeWidgetItem(sect, {"duration", Mk::fmtTime(currentDuration)});
     new QTreeWidgetItem(sect, {"container", valueof(format, "format_long_name")});
     new QTreeWidgetItem(sect, {"bitrate", QString("%1 kbps").arg(valueof(format, "bit_rate").toLongLong() / 1000)});
   }
@@ -237,7 +237,7 @@ void MkPropsPanel::populateData(const QJsonObject& root) {
       const auto s_type = valueof(stream, "codec_type");
       const auto s_codec = valueof(stream, "codec_name");
 
-      auto lbl = QString("#%1 %2 (%3)").arg(idx).arg(s_type).arg(s_codec);
+      auto lbl = QString("#%1 %2 (%3)").arg(idx).arg(s_type, s_codec);
       auto s_item = new QTreeWidgetItem(sect, {lbl, ""});
       s_item->setExpanded(true);
 

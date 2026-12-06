@@ -125,8 +125,8 @@ void MkJobQueue::clearJobs() {
 void MkJobQueue::refreshJobs() {
   for (int i=0; i<m_jobs.size(); ++i) {
     auto job = m_jobs[i];
-    m_items[i]->setText(QString("%1 - %2%").arg(job->spec().name).arg(job->progress()));
-    m_items[i]->setToolTip(statusToText(job->status()));
+    m_items[i]->setText(    QString("%1 - %2%").arg(job->spec().name, job->progress()) );
+    m_items[i]->setToolTip( statusToText(job->status()) );
   }
 
   showSelected(m_joblist->currentRow());
@@ -141,6 +141,7 @@ void MkJobQueue::showSelected(int row) {
     return;
   }
 
+  // this is a mess
   m_selected = m_jobs[row];
   m_status->setText(statusToText(m_selected->status()));
   m_progress->setValue(m_selected->progress());

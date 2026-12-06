@@ -18,7 +18,7 @@
 
 #include "JobQueue.h"
 #include "common.h"
-using MkCommon::fmtTime;
+using Mk::fmtTime;
 
 
 
@@ -30,7 +30,7 @@ MkVideoPlayer::MkVideoPlayer(QWidget* parent) : QWidget(parent) {
   m_player->setVideoOutput(m_videoOut);
 
   m_btnPlay = new QPushButton("play");
-  m_sldSeek = new TrimSlider;
+  m_sldSeek = new MkVideoTrimmer();
   m_lblTime = new QLabel("00:00 / 00:00");
 
   auto controls = new QHBoxLayout;
@@ -99,17 +99,16 @@ MkVideoPlayer::MkVideoPlayer(QWidget* parent) : QWidget(parent) {
   });
 
   // seek in player
-  connect(m_sldSeek, &TrimSlider::playheadMoved, this, [this](qint64 pos) {
+  connect(m_sldSeek, &MkVideoTrimmer::playheadMoved, this, [this](qint64 pos) {
     m_player->setPosition(pos);
   });
 
   
 
   // trimmer
-  connect(m_sldSeek, &TrimSlider::rangeChanged, this, [this, lblTrim](qint64 start, qint64 end) {
+  connect(m_sldSeek, &MkVideoTrimmer::rangeChanged, this, [this, lblTrim](qint64 start, qint64 end) {
     lblTrim->setText(QString("trim %1 - %2, length %3")
-                      .arg(fmtTime(start)).arg(fmtTime(end))
-                      .arg(fmtTime(end-start))
+                      .arg(fmtTime(start), fmtTime(end), fmtTime(end-start))
     );
   });
   
@@ -148,6 +147,10 @@ MkVideoTrimRange MkVideoPlayer::getTrimRange() {
   return { start, end };
 }
 
+
+// This really sucks to have here and is basically redundant now given PropsPanel::exportTranscode and output presets can now just
+// copy streams. i'll keep this in here for a while though just because. until i decide otherwise.
+// TODO think about this
 void MkVideoPlayer::exportTrim(MkJobQueue* queue) {
   if (m_currentPath.isEmpty()) {
     QMessageBox::warning(this, "export", "no file selected");
@@ -172,12 +175,13 @@ void MkVideoPlayer::exportTrim(MkJobQueue* queue) {
 
   if (outFile.isEmpty()) return;
 
+
   const double duration = end - start;
   MkJobFFmpeg::Spec spec;
   spec.name = QFileInfo(outFile).fileName();
   spec.infile = m_currentPath;
   spec.outfile = outFile;
-  spec.exec = MkCommon::findTool("ffmpeg");
+  spec.exec = Mk::findTool("ffmpeg");
   spec.assumedLengthMs = duration;
   spec.args = {
     "-hide_banner", "-y",

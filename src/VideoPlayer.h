@@ -11,7 +11,7 @@ class QDoubleSpinBox;
 class QProcess;
 
 class MkJobQueue;
-class TrimSlider;
+class MkVideoTrimmer;
 
 
 struct MkVideoTrimRange {
@@ -34,7 +34,7 @@ private:
   QVideoWidget* m_videoOut = nullptr;
 
   QPushButton* m_btnPlay = nullptr;
-  TrimSlider* m_sldSeek = nullptr;
+  MkVideoTrimmer* m_sldSeek = nullptr;
   QLabel* m_lblTime = nullptr;
 
   void lblTimeUpdate();

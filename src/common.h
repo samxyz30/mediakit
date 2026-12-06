@@ -6,7 +6,9 @@
 #include <QFileInfo>
 #include <QDir>
 
-namespace MkCommon {
+// common reusable utils
+
+namespace Mk {
 
 static QString fmtTime(qint64 ms) {
   const qint64 total = ms/1000;
@@ -21,8 +23,8 @@ static QString fmtTime(qint64 ms) {
 };
 
 static QString fmtSize(qint64 bytes) {
-  double size = bytes;
   const QStringList UNITS = {"B","KB","MB","GB","TB"};
+  double size = bytes;
   int unit = 0;
   while (size >= 1024.0 && unit < UNITS.size()-1) {
     size /= 1024.0;

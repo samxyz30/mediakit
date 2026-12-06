@@ -5,12 +5,11 @@
 
 #define TRIM_TRACK_COLOR 0x00A2FF
 
-// implementation of TrimSlider in VideoPlayer.cpp
 
-class TrimSlider : public QWidget {
+class MkVideoTrimmer : public QWidget {
   Q_OBJECT
 public:
-  TrimSlider(QWidget* parent = nullptr) : QWidget(parent) {
+  MkVideoTrimmer(QWidget* parent = nullptr) : QWidget(parent) {
     setMinimumHeight(48);
   }
 
@@ -37,7 +36,9 @@ public:
     update();
   }
 
+  /** start trim time in milliseconds */
   qint64 start() const { return m_start; }
+  /** end trim time in milliseconds */
   qint64 end() const { return m_end; }
 
   double zoom() const { return m_zoom; }

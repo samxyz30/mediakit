@@ -16,7 +16,7 @@ MkSettingsWindow::MkSettingsWindow(QWidget* parent) : QDialog(parent) {
 
   auto infostr = QString("version: %1\nQt %2\n\nffmpeg: %3\nffprobe: %4")
     .arg(VERSION_STRING, qVersion())
-    .arg(MkCommon::findTool("ffmpeg"), MkCommon::findTool("ffprobe"));
+    .arg(Mk::findTool("ffmpeg"), Mk::findTool("ffprobe"));
   layout->addWidget(new QLabel(infostr, this));
 
   layout->addWidget(new QLabel("style:", this));
