@@ -57,4 +57,18 @@ static QString findTool(const QString& name) {
   return QStandardPaths::findExecutable(exe);
 }
 
+
+
+// yes i made my own option type
+template<typename T> struct option {
+  bool some;
+  T value;
+  option() : some(false) {}
+  option(const T& v) : some(true), value(v) {}
+
+  bool has() const { return some; }
+  explicit operator bool() const { return some; }
+  T value_or(T fallback) const { return some ? value : fallback; }
+};
+
 }

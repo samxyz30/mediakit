@@ -3,9 +3,11 @@
 #include <QList>
 #include "JobQueue.h"
 #include "VideoPlayer.h"
+#include "common.h"
 
 // HERE: for doubles, -1.0 means same as source
 //       for ints, -1 means same as source.
+// TODO: replace all with Mk::option and for it to work like that instead of random sentinels.
 struct MkOutputVideoSettings {
   bool enabled = true;
   QString codec = "copy";
@@ -15,6 +17,7 @@ struct MkOutputVideoSettings {
   double fps = -1.0;
   // TODO: resolution and scaling
 };
+
 struct MkOutputAudioSettings {
   bool enabled = true;
   QString codec = "copy";

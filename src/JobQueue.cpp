@@ -125,7 +125,7 @@ void MkJobQueue::clearJobs() {
 void MkJobQueue::refreshJobs() {
   for (int i=0; i<m_jobs.size(); ++i) {
     auto job = m_jobs[i];
-    m_items[i]->setText(    QString("%1 - %2%").arg(job->spec().name, job->progress()) );
+    m_items[i]->setText(    QString("%1 - %2%").arg(job->spec().name).arg(job->progress()) );
     m_items[i]->setToolTip( statusToText(job->status()) );
   }
 
