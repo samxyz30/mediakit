@@ -1,4 +1,4 @@
-#include "PropsPanel.h"
+#include "MkPanelProps.h"
 #include <QVBoxLayout>
 #include <QFormLayout>
 #include <QGroupBox>
@@ -53,7 +53,7 @@ static void clearLayout(QLayout* layout) {
   }
 }
 
-void MkPropsPanel::populateOutputWidget() {
+void MkPanelProps::populateOutputTab() {
   if (m_outputItem->layout())
     clearLayout(m_outputItem->layout());
   else

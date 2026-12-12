@@ -1,10 +1,10 @@
 #pragma once
 #include <QListWidget>
 
-class MkMediaList : public QListWidget {
+class MkPanelMediaList : public QListWidget {
   Q_OBJECT
 public:
-  MkMediaList(QWidget* parent = nullptr);
+  MkPanelMediaList(QWidget* parent = nullptr);
   void addFiles(const QStringList& paths);
 
 signals:

@@ -1,6 +1,6 @@
 #pragma once
 #include <QWidget>
-#include "JobFFmpeg.h"
+#include "MkJobFFmpeg.h"
 
 class QListWidget;
 class QListWidgetItem;
@@ -8,11 +8,12 @@ class QLabel;
 class QProgressBar;
 class QPlainTextEdit;
 
+// TODO: separate the logic of the queue to its own MkJobQueue class instead of this?
 
-class MkJobQueue : public QWidget {
+class MkPanelJobQueue : public QWidget {
   Q_OBJECT
 public:
-  MkJobQueue(QWidget* parent = nullptr);
+  MkPanelJobQueue(QWidget* parent = nullptr);
   MkJobFFmpeg* enqueue(const MkJobFFmpeg::Spec& spec);
 
 private:

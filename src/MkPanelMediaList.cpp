@@ -1,4 +1,4 @@
-#include "MediaList.h"
+#include "MkPanelMediaList.h"
 #include <QListWidget>
 #include <QMenu>
 #include <QMimeData>
@@ -7,7 +7,7 @@
 #include <QDrag>
 #include <QDragEnterEvent>
 
-MkMediaList::MkMediaList(QWidget* parent) : QListWidget(parent) {
+MkPanelMediaList::MkPanelMediaList(QWidget* parent) : QListWidget(parent) {
   setAcceptDrops(true);
   setDropIndicatorShown(true);
   setDragDropMode(QAbstractItemView::DropOnly);
@@ -17,7 +17,7 @@ MkMediaList::MkMediaList(QWidget* parent) : QListWidget(parent) {
 
   
   connect(this, &QListWidget::itemDoubleClicked,
-    this, &MkMediaList::itemSelected);
+    this, &MkPanelMediaList::itemSelected);
   
   connect(this, &QWidget::customContextMenuRequested, this, [this](const QPoint& pos) {
     auto item = itemAt(pos);
@@ -30,7 +30,7 @@ MkMediaList::MkMediaList(QWidget* parent) : QListWidget(parent) {
   });
 }
 
-void MkMediaList::addFiles(const QStringList& paths) {
+void MkPanelMediaList::addFiles(const QStringList& paths) {
   for (auto& path : paths) {
     const QString full = QFileInfo(path).absoluteFilePath();
     bool exists = false;
@@ -56,21 +56,21 @@ void MkMediaList::addFiles(const QStringList& paths) {
 }
 
 
-void MkMediaList::itemSelected(QListWidgetItem* current) {
+void MkPanelMediaList::itemSelected(QListWidgetItem* current) {
   const QString path = current->data(Qt::UserRole).toString();
   if (!path.isEmpty()) emit activatedMedia(path);
 }
 
-void MkMediaList::dragEnterEvent(QDragEnterEvent* evt) {
+void MkPanelMediaList::dragEnterEvent(QDragEnterEvent* evt) {
   if (evt->mimeData()->hasUrls()) evt->acceptProposedAction();
   else evt->ignore();
 }
-void MkMediaList::dragMoveEvent(QDragMoveEvent* evt) {
+void MkPanelMediaList::dragMoveEvent(QDragMoveEvent* evt) {
   if (evt->mimeData()->hasUrls()) evt->acceptProposedAction();
   else evt->ignore();
 }
 
-void MkMediaList::dropEvent(QDropEvent* evt) {
+void MkPanelMediaList::dropEvent(QDropEvent* evt) {
   QStringList paths;
   for (const QUrl& url : evt->mimeData()->urls()) {
     if (url.isLocalFile()) paths.append(url.toLocalFile());

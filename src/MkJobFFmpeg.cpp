@@ -1,4 +1,4 @@
-#include "JobFFmpeg.h"
+#include "MkJobFFmpeg.h"
 #include <QApplication>
 
 MkJobFFmpeg::MkJobFFmpeg(Spec spec, QObject* parent)

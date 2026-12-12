@@ -1,9 +1,9 @@
 #pragma once
 #include <QWidget>
 #include <QList>
-#include "JobQueue.h"
-#include "VideoPlayer.h"
 #include "common.h"
+#include "MkPanelJobQueue.h"
+#include "MkVideoPlayer.h"
 
 // HERE: for doubles, -1.0 means same as source
 //       for ints, -1 means same as source.
@@ -148,12 +148,12 @@ class QTreeWidget;
 class QJsonObject;
 class QComboBox;
 
-class MkPropsPanel : public QWidget {
+class MkPanelProps : public QWidget {
   Q_OBJECT
 public:
-  MkPropsPanel(QWidget* parent = nullptr);
+  MkPanelProps(QWidget* parent = nullptr);
   void loadFile(const QString& path);
-  void exportTranscode(MkJobQueue* queue, const MkVideoTrimRange trimRange);
+  void exportTranscode(MkPanelJobQueue* queue, const MkVideoTrimRange trimRange);
 
 private:
   QString m_currentPath;
@@ -164,5 +164,5 @@ private:
   QWidget* m_outputItem = nullptr;
 
   void populateData(const QJsonObject& root);
-  void populateOutputWidget();
+  void populateOutputTab();
 };

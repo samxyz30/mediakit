@@ -1,5 +1,5 @@
-#include "VideoPlayer.h"
-#include "VideoPlayerTrimmer.h"
+#include "MkVideoPlayer.h"
+#include "MkVideoPlayer_Trimmer.h"
 #include <QMediaPlayer>
 #include <QAudioOutput>
 #include <QVideoWidget>
@@ -16,8 +16,8 @@
 #include <QFileDialog>
 #include <QShortcut>
 
-#include "JobQueue.h"
 #include "common.h"
+#include "MkPanelJobQueue.h"
 using Mk::fmtTime;
 
 
@@ -30,13 +30,13 @@ MkVideoPlayer::MkVideoPlayer(QWidget* parent) : QWidget(parent) {
   m_player->setVideoOutput(m_videoOut);
 
   m_btnPlay = new QPushButton("play");
-  m_sldSeek = new MkVideoTrimmer();
+  m_trimmer = new MkVideoTrimmer();
   m_lblTime = new QLabel("00:00 / 00:00");
 
   auto controls = new QHBoxLayout;
   controls->addWidget(m_btnPlay);
   controls->addWidget(m_lblTime);
-  controls->addWidget(m_sldSeek, 1);
+  controls->addWidget(m_trimmer, 1);
 
 
   // TODO: loop toggle to loop video somewhere here?
@@ -66,8 +66,8 @@ MkVideoPlayer::MkVideoPlayer(QWidget* parent) : QWidget(parent) {
     
     // restart if outside trim range behavior
     const auto pos = m_player->position();
-    if (pos < m_sldSeek->start() || pos >= m_sldSeek->end()) {
-      m_player->setPosition(m_sldSeek->start());
+    if (pos < m_trimmer->start() || pos >= m_trimmer->end()) {
+      m_player->setPosition(m_trimmer->start());
     }
 
     m_player->play();
@@ -80,33 +80,33 @@ MkVideoPlayer::MkVideoPlayer(QWidget* parent) : QWidget(parent) {
 
   // set slider range
   connect(m_player, &QMediaPlayer::durationChanged, this, [this](qint64 dur) {
-    m_sldSeek->setDuration(dur);
-    m_sldSeek->setEnabled(dur > 0);
+    m_trimmer->setDuration(dur);
+    m_trimmer->setEnabled(dur > 0);
     lblTimeUpdate();
 
-    m_sldSeek->setRange(0, dur);
+    m_trimmer->setRange(0, dur);
   });
 
   // sync seek with playback
   connect(m_player, &QMediaPlayer::positionChanged, this, [this](qint64 pos) {
-    m_sldSeek->setPosition(pos);
+    m_trimmer->setPosition(pos);
     lblTimeUpdate();
 
     // if we go past the end, pause
-    if (pos >= m_sldSeek->end()) {
+    if (pos >= m_trimmer->end()) {
       m_player->pause();
     }
   });
 
   // seek in player
-  connect(m_sldSeek, &MkVideoTrimmer::playheadMoved, this, [this](qint64 pos) {
+  connect(m_trimmer, &MkVideoTrimmer::playheadMoved, this, [this](qint64 pos) {
     m_player->setPosition(pos);
   });
 
   
 
   // trimmer
-  connect(m_sldSeek, &MkVideoTrimmer::rangeChanged, this, [this, lblTrim](qint64 start, qint64 end) {
+  connect(m_trimmer, &MkVideoTrimmer::rangeChanged, this, [this, lblTrim](qint64 start, qint64 end) {
     lblTrim->setText(QString("trim %1 - %2, length %3")
                       .arg(fmtTime(start), fmtTime(end), fmtTime(end-start))
     );
@@ -114,10 +114,10 @@ MkVideoPlayer::MkVideoPlayer(QWidget* parent) : QWidget(parent) {
   
 
   connect(btnTrimStart, &QPushButton::clicked, this, [this]() {
-    m_sldSeek->setRange(m_player->position(), m_sldSeek->end());
+    m_trimmer->setRange(m_player->position(), m_trimmer->end());
   });
   connect(btnTrimEnd, &QPushButton::clicked, this, [this]() {
-    m_sldSeek->setRange(m_sldSeek->start(), m_player->position());
+    m_trimmer->setRange(m_trimmer->start(), m_player->position());
   });
 
 
@@ -142,8 +142,8 @@ void MkVideoPlayer::lblTimeUpdate() {
 
 
 MkVideoTrimRange MkVideoPlayer::getTrimRange() {
-  const double start = m_sldSeek->start() / 1000.0;
-  const double end   = m_sldSeek->end() / 1000.0;
+  const double start = m_trimmer->start() / 1000.0;
+  const double end   = m_trimmer->end() / 1000.0;
   return { start, end };
 }
 
@@ -151,14 +151,14 @@ MkVideoTrimRange MkVideoPlayer::getTrimRange() {
 // This really sucks to have here and is basically redundant now given PropsPanel::exportTranscode and output presets can now just
 // copy streams. i'll keep this in here for a while though just because. until i decide otherwise.
 // TODO think about this
-void MkVideoPlayer::exportTrim(MkJobQueue* queue) {
+void MkVideoPlayer::exportTrim(MkPanelJobQueue* queue) {
   if (m_currentPath.isEmpty()) {
     QMessageBox::warning(this, "export", "no file selected");
     return;
   }
 
-  const double start = m_sldSeek->start() / 1000.0;
-  const double end =   m_sldSeek->end() / 1000.0;
+  const double start = m_trimmer->start() / 1000.0;
+  const double end =   m_trimmer->end() / 1000.0;
 
   if (start < 0 || end <= start || end > m_player->duration()) {
     QMessageBox::warning(this, "export", "invalid trim range");

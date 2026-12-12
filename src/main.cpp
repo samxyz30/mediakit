@@ -1,6 +1,6 @@
 #include <QApplication>
-#include "MainWindow.h"
-#include "SettingsWindow.h"
+#include "MkMainWindow.h"
+#include "MkSettingsWindow.h"
 
 int main(int argc, char** argv) {
   // https://doc.qt.io/qt-6/advanced-ffmpeg-configuration.html#configure-hardware-acceleration-in-backends

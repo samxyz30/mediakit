@@ -1,4 +1,4 @@
-#include "SettingsWindow.h"
+#include "MkSettingsWindow.h"
 #include "common.h"
 #include <QSettings>
 #include <QStyleFactory>

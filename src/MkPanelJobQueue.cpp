@@ -1,5 +1,5 @@
-#include "JobQueue.h"
-#include "JobFFmpeg.h"
+#include "MkPanelJobQueue.h"
+#include "MkJobFFmpeg.h"
 #include <QWidget>
 #include <QListWidget>
 #include <QPlainTextEdit>
@@ -24,7 +24,7 @@ static QString statusToText(MkJobFFmpeg::Status status) {
 }
 
 
-MkJobQueue::MkJobQueue(QWidget* parent) : QWidget(parent) {
+MkPanelJobQueue::MkPanelJobQueue(QWidget* parent) : QWidget(parent) {
   m_joblist = new QListWidget(this);
   m_details = new QPlainTextEdit(this);
   m_details->setReadOnly(true);
@@ -57,12 +57,12 @@ MkJobQueue::MkJobQueue(QWidget* parent) : QWidget(parent) {
   auto layout = new QVBoxLayout(this);
   layout->addWidget(splitter);
 
-  connect(m_joblist, &QListWidget::currentRowChanged, this, &MkJobQueue::showSelected);
-  connect(btnCancel, &QPushButton::clicked, this, &MkJobQueue::cancelJob);
-  connect(btnClear, &QPushButton::clicked, this, &MkJobQueue::clearJobs);
+  connect(m_joblist, &QListWidget::currentRowChanged, this, &MkPanelJobQueue::showSelected);
+  connect(btnCancel, &QPushButton::clicked, this, &MkPanelJobQueue::cancelJob);
+  connect(btnClear, &QPushButton::clicked, this, &MkPanelJobQueue::clearJobs);
 }
 
-MkJobFFmpeg* MkJobQueue::enqueue(const MkJobFFmpeg::Spec& spec) {
+MkJobFFmpeg* MkPanelJobQueue::enqueue(const MkJobFFmpeg::Spec& spec) {
   auto job = new MkJobFFmpeg(spec, this);
   m_jobs.append(job);
   auto item = new QListWidgetItem(spec.name, m_joblist);
@@ -91,7 +91,7 @@ MkJobFFmpeg* MkJobQueue::enqueue(const MkJobFFmpeg::Spec& spec) {
 }
 
 
-void MkJobQueue::scheduler() {
+void MkPanelJobQueue::scheduler() {
   if (m_running && m_running->status() == MkJobFFmpeg::Status::Running) return;
   m_running = nullptr;
   for (auto job : m_jobs) {
@@ -103,11 +103,11 @@ void MkJobQueue::scheduler() {
   }
 }
 
-void MkJobQueue::cancelJob() {
+void MkPanelJobQueue::cancelJob() {
   if (m_selected) m_selected->cancel();
 }
 
-void MkJobQueue::clearJobs() {
+void MkPanelJobQueue::clearJobs() {
   for (int i=m_jobs.size()-1; i>=0; --i) {
     auto job = m_jobs[i];
     if (job == m_selected) m_selected = nullptr;
@@ -122,7 +122,7 @@ void MkJobQueue::clearJobs() {
 }
 
 
-void MkJobQueue::refreshJobs() {
+void MkPanelJobQueue::refreshJobs() {
   for (int i=0; i<m_jobs.size(); ++i) {
     auto job = m_jobs[i];
     m_items[i]->setText(    QString("%1 - %2%").arg(job->spec().name).arg(job->progress()) );
@@ -132,7 +132,7 @@ void MkJobQueue::refreshJobs() {
   showSelected(m_joblist->currentRow());
 }
 
-void MkJobQueue::showSelected(int row) {
+void MkPanelJobQueue::showSelected(int row) {
   if (row < 0 || row >= m_jobs.size()) {
     m_selected = nullptr;
     m_status->setText("pick a job");

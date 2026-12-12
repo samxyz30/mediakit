@@ -1,3 +1,4 @@
+#include "MkMainWindow.h"
 #include <QListWidget>
 #include <QLabel>
 #include <QDockWidget>
@@ -6,14 +7,12 @@
 #include <QStatusBar>
 #include <QMessageBox>
 #include <QSettings>
-#include "common.h"
-#include "MainWindow.h"
-#include "VideoPlayer.h"
 
-#include "JobQueue.h"
-#include "MediaList.h"
-#include "PropsPanel.h"
-#include "SettingsWindow.h"
+#include "MkVideoPlayer.h"
+#include "MkPanelMediaList.h"
+#include "MkPanelProps.h"
+#include "MkPanelJobQueue.h"
+#include "MkSettingsWindow.h"
 
 
 MkMainWindow::MkMainWindow() {
@@ -27,16 +26,16 @@ MkMainWindow::MkMainWindow() {
   setDockNestingEnabled(true);
   setTabPosition(Qt::AllDockWidgetAreas, QTabWidget::North);
 
-  auto queue = new MkJobQueue;
-  auto mediaList = new MkMediaList;
-  auto props = new MkPropsPanel;
+  auto queue =     new MkPanelJobQueue;
+  auto mediaList = new MkPanelMediaList;
+  auto props =     new MkPanelProps;
 
-  vidPlayer = new MkVideoPlayer(this);
-  setCentralWidget(vidPlayer);
+  m_player = new MkVideoPlayer(this);
+  setCentralWidget(m_player);
   
   addDockWidget(Qt::BottomDockWidgetArea, makeDock("queue", "queueDock", queue));
-  addDockWidget(Qt::LeftDockWidgetArea, makeDock("media list", "mediaListDock", mediaList));
-  addDockWidget(Qt::RightDockWidgetArea, makeDock("properties", "propsDock", props));
+  addDockWidget(Qt::LeftDockWidgetArea,   makeDock("media list", "mediaListDock", mediaList));
+  addDockWidget(Qt::RightDockWidgetArea,  makeDock("properties", "propsDock", props));
   
 
 
@@ -54,8 +53,8 @@ MkMainWindow::MkMainWindow() {
     if (!paths.isEmpty()) mediaList->addFiles(paths);
   });
 
-  connect(mediaList, &MkMediaList::activatedMedia, this, [this, props](const QString& path) {
-    vidPlayer->loadFile(path);
+  connect(mediaList, &MkPanelMediaList::activatedMedia, this, [this, props](const QString& path) {
+    m_player->loadFile(path);
     props->loadFile(path);
     statusBar()->showMessage("loaded: " + path);
   });
@@ -64,14 +63,14 @@ MkMainWindow::MkMainWindow() {
 
   auto transcodeAct = fileTb->addAction("transcode");
   connect(transcodeAct, &QAction::triggered, this, [this, props, queue]() {
-    const auto range = vidPlayer->getTrimRange();
+    const auto range = m_player->getTrimRange();
     props->exportTranscode(queue, range);
   });
 
   auto trimAct = fileTb->addAction("trim (lossless)");
   trimAct->setToolTip("trims the video losslessly\n\nthis method is fast, however can cause weird sync glitches and issues in certain encodings.\nif you're unsure, use transcode instead.");
   connect(trimAct, &QAction::triggered, this, [this, queue]() {
-    vidPlayer->exportTrim(queue);
+    m_player->exportTrim(queue);
   });
 
 

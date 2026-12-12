@@ -1,4 +1,4 @@
-#include "PropsPanel.h"
+#include "MkPanelProps.h"
 #include <QLabel>
 #include <QVBoxLayout>
 #include <QFileInfo>
@@ -16,11 +16,11 @@
 #include <QJsonArray>
 
 #include "common.h"
-#include "JobQueue.h"
-#include "VideoPlayer.h"
+#include "MkPanelJobQueue.h"
+#include "MkVideoPlayer.h"
 
 
-MkPropsPanel::MkPropsPanel(QWidget* parent) : QWidget(parent) {
+MkPanelProps::MkPanelProps(QWidget* parent) : QWidget(parent) {
   auto layout = new QVBoxLayout(this);
   m_title = new QLabel("no media selected");
   m_title->setWordWrap(true);
@@ -33,7 +33,7 @@ MkPropsPanel::MkPropsPanel(QWidget* parent) : QWidget(parent) {
   connect(m_preset, &QComboBox::currentIndexChanged, this, [this](int idx) {
     if (m_outputItem == nullptr || idx >= MK_BUILTIN_PRESETS.size()) return;
     m_output = MK_BUILTIN_PRESETS[idx].settings;
-    populateOutputWidget();
+    populateOutputTab();
   });
 
 
@@ -57,7 +57,7 @@ MkPropsPanel::MkPropsPanel(QWidget* parent) : QWidget(parent) {
   layout->addWidget(tabs, 1);
 }
 
-void MkPropsPanel::loadFile(const QString& path) {
+void MkPanelProps::loadFile(const QString& path) {
   m_currentPath = QFileInfo(path).absoluteFilePath();
   m_tree->clear();
 
@@ -115,7 +115,7 @@ void MkPropsPanel::loadFile(const QString& path) {
 
 
 // TODO: maybe it makes more sense for this to be in PropsPanelOutput.cpp
-void MkPropsPanel::exportTranscode(MkJobQueue* queue, const MkVideoTrimRange trimRange) {
+void MkPanelProps::exportTranscode(MkPanelJobQueue* queue, const MkVideoTrimRange trimRange) {
   if (m_currentPath.isEmpty()) {
     QMessageBox::warning(this, "export", "no file selected");
     return;
@@ -202,7 +202,7 @@ void MkPropsPanel::exportTranscode(MkJobQueue* queue, const MkVideoTrimRange tri
 
 
 
-void MkPropsPanel::populateData(const QJsonObject& root) {
+void MkPanelProps::populateData(const QJsonObject& root) {
   auto valueof = [](const QJsonObject& a, const QString& k) -> QString {
     const QJsonValue val = a.value(k);
     if (val.isString()) return val.toString();
@@ -275,5 +275,5 @@ void MkPropsPanel::populateData(const QJsonObject& root) {
   }
 
   m_output = MK_BUILTIN_PRESETS[m_preset->currentIndex()].settings;
-  populateOutputWidget();
+  populateOutputTab();
 }

@@ -10,7 +10,7 @@ class QLabel;
 class QDoubleSpinBox;
 class QProcess;
 
-class MkJobQueue;
+class MkPanelJobQueue;
 class MkVideoTrimmer;
 
 
@@ -25,7 +25,7 @@ public:
   MkVideoPlayer(QWidget* parent = nullptr);
   void loadFile(const QString& path);
   MkVideoTrimRange getTrimRange();
-  void exportTrim(MkJobQueue*);
+  void exportTrim(MkPanelJobQueue*);
 
 private:
   QString m_currentPath = "";
@@ -34,7 +34,7 @@ private:
   QVideoWidget* m_videoOut = nullptr;
 
   QPushButton* m_btnPlay = nullptr;
-  MkVideoTrimmer* m_sldSeek = nullptr;
+  MkVideoTrimmer* m_trimmer = nullptr;
   QLabel* m_lblTime = nullptr;
 
   void lblTimeUpdate();
