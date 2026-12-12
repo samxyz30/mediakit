@@ -26,25 +26,26 @@ MkPanelProps::MkPanelProps(QWidget* parent) : QWidget(parent) {
   m_title->setWordWrap(true);
   layout->addWidget(m_title);
 
-  m_preset = new QComboBox;
-  for (const auto& preset : MK_PRESETS_BUILTIN) m_preset->addItem(preset.name);
-  layout->addWidget(m_preset);
+  auto& presets = m_presetman.presets();
+  m_selPreset = new QComboBox;
+  for (const auto& p : presets) m_selPreset->addItem(p.name);
+  layout->addWidget(m_selPreset);
 
-  connect(m_preset, &QComboBox::currentIndexChanged, this, [this](int idx) {
-    if (m_outputItem == nullptr || idx >= MK_PRESETS_BUILTIN.size()) return;
-    m_output = MK_PRESETS_BUILTIN[idx].settings;
+  connect(m_selPreset, &QComboBox::currentIndexChanged, this, [this, presets](int idx) {
+    if (m_outputItem == nullptr || idx >= presets.size()) return;
+    m_output = presets[idx].settings;
     populateOutputTab();
   });
 
 
   auto tabs = new QTabWidget(this);
 
-  m_tree = new QTreeWidget(this);
-  m_tree->setColumnCount(2);
-  m_tree->setHeaderLabels({"property", "value"});
-  m_tree->setAlternatingRowColors(true);
-  m_tree->setColumnWidth(0, 200);
-  tabs->addTab(m_tree, "properties");
+  m_propsTree = new QTreeWidget(this);
+  m_propsTree->setColumnCount(2);
+  m_propsTree->setHeaderLabels({"property", "value"});
+  m_propsTree->setAlternatingRowColors(true);
+  m_propsTree->setColumnWidth(0, 200);
+  tabs->addTab(m_propsTree, "properties");
 
   // this seems to work for now, but the background color did change to be darker. meaning i'm probably doing something wrong.
   // TODO fix
@@ -59,20 +60,20 @@ MkPanelProps::MkPanelProps(QWidget* parent) : QWidget(parent) {
 
 void MkPanelProps::loadFile(const QString& path) {
   m_currentPath = QFileInfo(path).absoluteFilePath();
-  m_tree->clear();
+  m_propsTree->clear();
 
   QFileInfo info(m_currentPath);
   m_title->setText(
     QString("%1 (%2)").arg(info.fileName(), Mk::fmtSize(info.size()))
   );
 
-  auto file = new QTreeWidgetItem(m_tree, {"file", ""});
+  auto file = new QTreeWidgetItem(m_propsTree, {"file", ""});
   new QTreeWidgetItem(file, {"name", info.fileName()});
   new QTreeWidgetItem(file, {"path", info.absoluteFilePath()});
   new QTreeWidgetItem(file, {"size", Mk::fmtSize(info.size())});
   file->setExpanded(true);
 
-  auto stat = new QTreeWidgetItem(m_tree, {"stat", ""});
+  auto stat = new QTreeWidgetItem(m_propsTree, {"stat", ""});
   new QTreeWidgetItem(stat, {"wait", "probing..."});
   stat->setExpanded(true);
 
@@ -217,7 +218,7 @@ void MkPanelProps::populateData(const QJsonObject& root) {
   qDebug() << "ffprobe result" << root;
 
   if (!format.isEmpty()) {
-    auto sect = new QTreeWidgetItem(m_tree, {"format", ""});
+    auto sect = new QTreeWidgetItem(m_propsTree, {"format", ""});
     sect->setExpanded(true);
 
     auto currentDuration = valueof(format, "duration").toDouble() * 1000.0;
@@ -228,7 +229,7 @@ void MkPanelProps::populateData(const QJsonObject& root) {
 
   const QJsonArray streams = root.value("streams").toArray();
   if (!streams.isEmpty()) {
-    auto sect = new QTreeWidgetItem(m_tree, {"streams", ""});
+    auto sect = new QTreeWidgetItem(m_propsTree, {"streams", ""});
     sect->setExpanded(true);
 
     for (const auto& streamV : streams) {
@@ -274,6 +275,6 @@ void MkPanelProps::populateData(const QJsonObject& root) {
     }
   }
 
-  m_output = MK_PRESETS_BUILTIN[m_preset->currentIndex()].settings;
+  m_output = m_presetman.find(m_selPreset->currentIndex()).settings;
   populateOutputTab();
 }

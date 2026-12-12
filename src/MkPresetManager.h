@@ -1,6 +1,7 @@
 #pragma once
 #include <QList>
 #include "common.h"
+#include <QJsonObject>
 
 // HERE: for doubles, -1.0 means same as source
 //       for ints, -1 means same as source.
@@ -13,6 +14,25 @@ struct MkOutputVideoSettings {
   int bitrate = 5000;
   double fps = -1.0;
   // TODO: resolution and scaling
+
+  inline QJsonObject toJson() {
+    return {
+      {"enabled", enabled},
+      {"codec", codec},
+      {"useCrfRate", useCrfRate},
+      {"crf", crf},
+      {"bitrate", bitrate},
+      {"fps", fps},
+    };
+  }
+  inline void fromJson(const QJsonObject& o) {
+    enabled = o.value("enabled").toBool(enabled);
+    codec = o.value("codec").toString(codec);
+    useCrfRate = o.value("useCrfRate").toBool(useCrfRate);
+    crf = o.value("crf").toInt(crf);
+    bitrate = o.value("bitrate").toInt(bitrate);
+    fps = o.value("fps").toDouble(fps);
+  }
 };
 
 struct MkOutputAudioSettings {
@@ -21,6 +41,21 @@ struct MkOutputAudioSettings {
   int bitrate = 128;
   int sampleRate = -1;
   // TODO: gain, mixdown
+
+  inline QJsonObject toJson() {
+    return {
+      {"enabled", enabled},
+      {"codec", codec},
+      {"bitrate", bitrate},
+      {"sampleRate", sampleRate},
+    };
+  }
+  inline void fromJson(const QJsonObject& o) {
+    enabled = o.value("enabled").toBool(enabled);
+    codec = o.value("codec").toString(codec);
+    bitrate = o.value("bitrate").toInt(bitrate);
+    sampleRate = o.value("sampleRate").toInt(sampleRate);
+  }
 };
 
 struct MkOutputSettings {
@@ -28,6 +63,27 @@ struct MkOutputSettings {
   MkOutputVideoSettings video;
   MkOutputAudioSettings audio;
   QString ffargs = "";
+
+  inline QJsonObject toJson() {
+    return {
+      {"container", container},
+      {"video", video.toJson()},
+      {"audio", audio.toJson()},
+      {"ffargs", ffargs},
+    };
+  }
+  inline void fromJson(const QJsonObject& o) {
+    container = o.value("container").toString(container);
+
+    MkOutputVideoSettings v;
+    v.fromJson(o.value("video").toObject());
+    video = v;
+    MkOutputAudioSettings a;
+    a.fromJson(o.value("audio").toObject());
+    audio = a;
+
+    ffargs = o.value("ffargs").toString(ffargs);
+  }
 };
 
 
@@ -39,72 +95,19 @@ struct MkOutputPreset {
 
 class MkPresetManager {
 public:
-  QList<MkOutputPreset> m_presets;
   MkPresetManager();
-  QJsonArray jsonSerialize() const;
+  const QList<MkOutputPreset>& presets() const;
+  
+  bool loadUser();
+  bool saveUser() const;
+  
+  bool add(const MkOutputPreset& p);
+  bool remove(const QString& name);
+  const MkOutputPreset* find(const QString& name) const;
+  const MkOutputPreset find(int index) const;
+
+private:
+  QList<MkOutputPreset> m_presets;
+  QString m_savepath;
 };
 
-
-
-// TODO: replace this with loading them from MkPresetManager.
-static const QList<MkOutputPreset> MK_PRESETS_BUILTIN = {
-  {"H.264 Fast 30fps", MkOutputSettings{
-    "mp4",
-    MkOutputVideoSettings{true, "libx264", true, 24, 0, 30.0},
-    MkOutputAudioSettings{true, "aac", 128, 48000},
-  }},
-  {"H.264 Small File", MkOutputSettings{
-    "mp4",
-    MkOutputVideoSettings{true, "libx264", false, 30, 2200, -1.0},
-    MkOutputAudioSettings{true, "aac", 96, 48000},
-  }},
-  {"AV1 Fast 30fps", MkOutputSettings{
-    "mp4",
-    MkOutputVideoSettings{true, "libsvtav1", true, 36, 0, 30.0},
-    MkOutputAudioSettings{true, "libopus", 96, 48000},
-  }},
-
-  {"Copy streams", MkOutputSettings{
-    "mp4",
-    MkOutputVideoSettings{true, "copy", true, 1, 1, -1.0},
-    MkOutputAudioSettings{true, "copy", 128, -1},
-  }},
-
-
-  {"Audio: WAV 16-bit", MkOutputSettings{
-    "wav",
-    MkOutputVideoSettings{false},
-    MkOutputAudioSettings{true, "pcm_s16le", 0, -1},
-  }},
-  {"Audio: WAV 16-bit 44100Hz", MkOutputSettings{
-    "wav",
-    MkOutputVideoSettings{false},
-    MkOutputAudioSettings{true, "pcm_s16le", 0, 44100},
-  }},
-  {"Audio: WAV 16-bit 48000Hz", MkOutputSettings{
-    "wav",
-    MkOutputVideoSettings{false},
-    MkOutputAudioSettings{true, "pcm_s16le", 0, 48000},
-  }},
-  {"Audio: WAV float", MkOutputSettings{
-    "wav",
-    MkOutputVideoSettings{false},
-    MkOutputAudioSettings{true, "pcm_f32le", 0, -1},
-  }},
-  {"Audio: FLAC", MkOutputSettings{
-    "flac",
-    MkOutputVideoSettings{false},
-    MkOutputAudioSettings{true, "flac", 0, -1},
-  }},
-
-  {"Audio: Opus 96kbps", MkOutputSettings{
-    "opus",
-    MkOutputVideoSettings{false},
-    MkOutputAudioSettings{true, "libopus", 96, 48000},
-  }},
-  {"Audio: MP3 320kbps", MkOutputSettings{
-    "mp3",
-    MkOutputVideoSettings{false},
-    MkOutputAudioSettings{true, "libmp3lame", 320, 44100},
-  }},
-};
