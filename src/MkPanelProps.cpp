@@ -27,12 +27,12 @@ MkPanelProps::MkPanelProps(QWidget* parent) : QWidget(parent) {
   layout->addWidget(m_title);
 
   m_preset = new QComboBox;
-  for (const auto& preset : MK_BUILTIN_PRESETS) m_preset->addItem(preset.name);
+  for (const auto& preset : MK_PRESETS_BUILTIN) m_preset->addItem(preset.name);
   layout->addWidget(m_preset);
 
   connect(m_preset, &QComboBox::currentIndexChanged, this, [this](int idx) {
-    if (m_outputItem == nullptr || idx >= MK_BUILTIN_PRESETS.size()) return;
-    m_output = MK_BUILTIN_PRESETS[idx].settings;
+    if (m_outputItem == nullptr || idx >= MK_PRESETS_BUILTIN.size()) return;
+    m_output = MK_PRESETS_BUILTIN[idx].settings;
     populateOutputTab();
   });
 
@@ -274,6 +274,6 @@ void MkPanelProps::populateData(const QJsonObject& root) {
     }
   }
 
-  m_output = MK_BUILTIN_PRESETS[m_preset->currentIndex()].settings;
+  m_output = MK_PRESETS_BUILTIN[m_preset->currentIndex()].settings;
   populateOutputTab();
 }
